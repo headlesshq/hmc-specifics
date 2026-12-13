@@ -11,6 +11,7 @@
     "MixinButton",
     "MixinEditBox",
     "MixinFont",
+    "MixinGlBackend",
     "MixinInputConstants",
     "MixinLocalPlayer",
     "MixinMinecraft",

@@ -1,9 +1,7 @@
 package me.earth.headlessmc.mc.mixins;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.realmsclient.RealmsMainScreen;
+import me.earth.headlessmc.mc.CommandCompletions;
 import me.earth.headlessmc.mc.FontRendererImpl;
 import me.earth.headlessmc.mc.Initializer;
 import me.earth.headlessmc.mc.KeyboardImpl;
@@ -11,7 +9,6 @@ import me.earth.headlessmc.mc.MetricsSourceImpl;
 import me.earth.headlessmc.mc.Minecraft;
 import me.earth.headlessmc.mc.ScreenshotProviderImpl;
 import me.earth.headlessmc.mc.auth.McAccount;
-import me.earth.headlessmc.mc.brigadier.BrigadierWrapper;
 import me.earth.headlessmc.mc.gui.FontRenderer;
 import me.earth.headlessmc.mc.gui.GuiScreen;
 import me.earth.headlessmc.mc.keyboard.Keyboard;
@@ -29,12 +26,11 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.main.GameConfig;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.QueryProperties;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -46,11 +42,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.BiFunction;
 
 @Mixin(net.minecraft.client.Minecraft.class)
 public abstract class MixinMinecraft extends MixinBlockableEventLoop
@@ -135,7 +128,7 @@ public abstract class MixinMinecraft extends MixinBlockableEventLoop
     @Override
     public void connect(String ip, int port) {
         this.disconnect();
-        ServerAddress address = new ServerAddress(ip, port);
+        ServerAddress address = new ServerAddress(ip, port, QueryProperties.EMPTY);
         ConnectScreen.startConnecting(
             new TitleScreen(), net.minecraft.client.Minecraft.class.cast(this),
             address, new ServerData(I18n.get("selectServer.defaultName"),
@@ -175,12 +168,8 @@ public abstract class MixinMinecraft extends MixinBlockableEventLoop
     public List<Map.Entry<String, String>> getCompletions(String line) {
         LocalPlayer player = this.player;
         //noinspection ConstantValue
-        if (player != null && player.connection != null && player.connection.getCommands() != null) {
-            CommandDispatcher<ClientSuggestionProvider> dispatcher = player.connection.getCommands();
-            ClientSuggestionProvider suggestionsProvider = player.connection.getSuggestionsProvider();
-            Collection<String> customTabSugggestions = suggestionsProvider.getCustomTabSuggestions();
-            BiFunction<Collection<String>, SuggestionsBuilder, CompletableFuture<Suggestions>> suggestFunction = SharedSuggestionProvider::suggest;
-            return BrigadierWrapper.getCompletions(dispatcher, suggestionsProvider, customTabSugggestions, suggestFunction, line);
+        if (player != null && player.connection != null) {
+            return CommandCompletions.getCompletions(player.connection, line);
         }
 
         return new ArrayList<>();

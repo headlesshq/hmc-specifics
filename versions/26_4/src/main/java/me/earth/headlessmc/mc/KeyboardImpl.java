@@ -24,7 +24,7 @@ public class KeyboardImpl extends AbstractKeyboard implements Keyboard {
         ((IKeyboardHandler) mc.keyboardHandler).invokeKeyPress(
                 mc.getWindow().handle(),
                 InputConstants.PRESS,
-                new KeyEvent(key.getId(), key.getScanCode(), 0)
+                new KeyEvent(key.getId(), key.getScanCode(), 0, false)
         );
     }
 
@@ -33,7 +33,7 @@ public class KeyboardImpl extends AbstractKeyboard implements Keyboard {
         ((IKeyboardHandler) mc.keyboardHandler).invokeKeyPress(
                 mc.getWindow().handle(),
                 InputConstants.RELEASE,
-                new KeyEvent(key.getId(), key.getScanCode(), 0)
+                new KeyEvent(key.getId(), key.getScanCode(), 0, false)
         );
     }
 
