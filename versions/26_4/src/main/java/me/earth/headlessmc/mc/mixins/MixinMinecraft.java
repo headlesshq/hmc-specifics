@@ -96,7 +96,6 @@ public abstract class MixinMinecraft extends MixinBlockableEventLoop
     @Override
     public void quit() {
         this.stop();
-        // TODO: has been removed in an earlier version of hmc-specifics?
         boolean localServer = isLocalServer();
         ServerData serverData = getCurrentServer();
         ClientLevel level = this.level;
