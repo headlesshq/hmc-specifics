@@ -1,7 +1,7 @@
 {
 	"major": 26,
-	"minor": 3,
+	"minor": 4,
 	"patch": 0,
-	"dir": "versions/26_3",
+	"dir": "versions/26_4",
 	"java": "25"
 }

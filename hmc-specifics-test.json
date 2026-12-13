@@ -111,7 +111,7 @@
     },
     {
       "type": "REGEX",
-      "message": "\\s+account, auth, login.*",
+      "message": "\\s+account, auth.*",
       "or": [
         {
           "type": "REGEX",
